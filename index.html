@@ -1,0 +1,241 @@
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Neue Machina", sans-serif; }
+
+  /* ===== Scalable sizing via CSS variables ===== */
+  :root {
+    --btn-w: 44rem;
+    --btn-h: 4rem;
+    --btn-radius: 8rem;
+    --font-base: 17px;
+    --font-highlight: 26px;
+    --space-w: 6px;
+    --ring-bdr: 1.5px;
+    --ring-start: -8px;
+    --ring-mid1: -18px;
+    --ring-mid2: -22px;
+    --ring-end: -26px;
+    --wrapper-pad-y: 2rem;
+    --gap: 0.15rem;
+  }
+
+  /* Tablet (≤ 1024px) */
+  @media (max-width: 1024px) {
+    :root {
+      --btn-w: 30rem;
+      --btn-h: 3.2rem;
+      --btn-radius: 7rem;
+      --font-base: 16px;
+      --font-highlight: 22px;
+      --space-w: 5px;
+      --ring-bdr: 1.25px;
+      --ring-start: -6px;
+      --ring-mid1: -14px;
+      --ring-mid2: -18px;
+      --ring-end: -22px;
+      --wrapper-pad-y: 1.6rem;
+      --gap: 0.12rem;
+    }
+  }
+
+  /* Mobile (≤ 600px) */
+  @media (max-width: 600px) {
+    :root {
+      --btn-w: 20rem; 
+      --btn-h: 3rem;
+      --btn-radius: 6rem;
+      --font-base: 10px;
+      --font-highlight: 13px;
+      --space-w: 4px;
+      --ring-bdr: 1px;
+      --ring-start: -5px;
+      --ring-mid1: -10px;
+      --ring-mid2: -14px;
+      --ring-end: -18px;
+      --wrapper-pad-y: 1.2rem;
+      --gap: 0.1rem;
+    }
+  }
+
+  .glow-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: var(--wrapper-pad-y) 0;
+  }
+
+  .button-container {
+    position: relative;
+    width: var(--btn-w);
+    height: var(--btn-h);
+    border-radius: var(--btn-radius);
+    display: flex; justify-content: center; align-items: center;
+    cursor: pointer; z-index: 1;
+    padding: 0 1rem;
+    transform-origin: center;
+    transition: transform 0.2s ease, background-image 0.3s ease, color 0.3s ease;
+    border: 1px solid transparent;
+    background-image:
+      linear-gradient(#1D1D1D, #1D1D1D),
+      linear-gradient(90deg, #CA5223, #FFA615);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    color: #f1f1f1;
+    user-select: none;
+  }
+
+  .button-container:hover {
+    transform: scale(1.05);
+    background-image: linear-gradient(
+      90deg,
+      rgba(202, 82, 35, 0.5),
+      rgba(255, 166, 21, 0.5)
+    );
+    background-origin: border-box;
+    background-clip: border-box;
+    color: #fff;
+  }
+
+  /* Single-beat then pause (for the button body) */
+  @keyframes heartbeat {
+    0%   { transform: scale(1); }
+    10%  { transform: scale(1.06); }
+    18%  { transform: scale(1); }
+    100% { transform: scale(1); }
+  }
+
+  .letter-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: var(--gap);
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .letter {
+    font-weight: 600;
+    color: inherit;
+    pointer-events: none;
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    user-select: none;
+    visibility: visible;
+    font-size: var(--font-base);
+    line-height: 1;
+  }
+
+  .highlight { font-size: var(--font-highlight); line-height: 1; }
+  .letter.space { width: var(--space-w); }
+
+  /* --- RIPPLE RINGS WITH EVEN EXPANSION --- */
+  .button-container::before,
+  .button-container::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    border: var(--ring-bdr) solid transparent;
+    background: linear-gradient(90deg, #CA5223, #FFA615);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+    will-change: inset, opacity;
+    inset: var(--ring-start);
+  }
+
+  .button-container:hover::before,
+  .button-container:hover::after {
+    animation: rippleInset 1.6s linear infinite;
+  }
+
+  .button-container:hover::after {
+    animation-delay: 0.8s;
+  }
+
+  @keyframes rippleInset {
+    0%   { inset: var(--ring-start);  opacity: 0; }
+    5%   {                          opacity: 1; }
+    45%  { inset: var(--ring-mid1);  opacity: 0.8; }
+    60%  { inset: var(--ring-mid2);  opacity: 0.6; }
+    100% { inset: var(--ring-end);   opacity: 0; }
+  }
+
+  /* ✅ Extra Mobile Enhancements */
+  @media (max-width: 600px) {
+    .letter-wrapper {
+      flex-wrap: wrap;          /* allow text to wrap */
+      justify-content: center;  /* center multi-line text */
+      line-height: 1.2;         /* improve readability */
+    }
+    .button-container {
+      max-width: 90vw;          /* keep button within viewport */
+    }
+  }
+</style>
+
+<div class="glow-wrapper">
+  <div class="button-container" id="button">
+    <a href="#popup"><div class="letter-wrapper" id="letterWrapper"></div></a>
+  </div>
+</div>
+
+<script>
+  /* Assumes GSAP is already loaded on the page */
+  const text = "Join the Free Beta 100% free, no credit card";
+  const wrapper = document.getElementById("letterWrapper");
+  const letters = [];
+  const button = document.getElementById("button");
+
+  const highlightPhrase = "Join the Free Beta";
+
+  text.split("").forEach((char, index) => {
+    const span = document.createElement("span");
+    span.classList.add("letter");
+
+    if (index < highlightPhrase.length) {
+      span.classList.add("highlight");
+    }
+
+    if (char === " ") {
+      span.classList.add("space");
+      span.innerHTML = "&nbsp;";
+    } else {
+      span.textContent = char;
+    }
+    wrapper.appendChild(span);
+    letters.push(span);
+  });
+
+  const bottomY = 200;
+  letters.forEach(letter => {
+    const randomX = gsap.utils.random(-200, 200);
+    gsap.set(letter, {
+      x: randomX,
+      y: bottomY,
+      visibility: "visible",
+    });
+  });
+
+  gsap.to(letters, {
+    delay: 7.5,
+    x: 0,
+    y: 0,
+    duration: 0.5,
+    ease: "power2.out",
+    onComplete: () => {
+      button.style.animation = "heartbeat 2s ease-in-out infinite";
+    }
+  });
+</script>
